@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Flexbox: Centralização Robótica</title>
+    <!-- Carrega Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração de fontes e cores para o tema futurista (igual ao index.html) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'fundo-dark': '#0f172a',
+                        'neon-cyan': '#22d3ee',
+                        'neon-magenta': '#f472b6',
+                        'neon-yellow': '#fde047',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos base (iguais ao index.html) */
+        .neon-glow {
+            box-shadow: 0 0 5px rgba(34, 211, 238, 0.5), 0 0 10px rgba(34, 211, 238, 0.3);
+            transition: all 0.2s ease-in-out;
+        }
+        .neon-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.7), 0 0 20px rgba(244, 114, 182, 0.5);
+        }
+
+        /* Estilo Específico do Jogo */
+        #flex-container {
+            height: 400px; /* Altura fixa para o contêiner de jogo */
+            border: 4px solid var(--tw-colors-neon-cyan);
+            background-color: #1e293b; /* Azul escuro mais claro que o fundo */
+            display: flex; /* Ativa o Flexbox para o jogo */
+            position: relative;
+        }
+        
+        /* O robô que precisa ser movido */
+        #flex-item {
+            width: 80px;
+            height: 80px;
+            background-color: var(--tw-colors-neon-magenta);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            border-radius: 8px;
+            border: 2px solid white;
+            transition: all 0.5s ease-out; /* Transição suave para o movimento */
+        }
+
+        /* Classes de Alerta */
+        .alert-success {
+            background-color: #0d9488; /* Teal 600 */
+        }
+        .alert-error {
+            background-color: #ef4444; /* Red 500 */
+        }
+
+    </style>
+</head>
+
+<body class="bg-fundo-dark text-gray-100 min-h-screen p-4 sm:p-8 font-sans">
+
+    <!-- Cabeçalho Principal -->
+    <header class="text-center mb-8 sm:mb-12">
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-neon-magenta neon-glow tracking-wider mb-2">
+            :: MISSÃO FLEXBOX - CENTRALIZAÇÃO ROBÓTICA ::
+        </h1>
+        <p class="text-lg text-neon-cyan font-mono">
+            Use as Propriedades para Centralizar o Robô 🤖
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        
+        <!-- Área de Alerta / Status -->
+        <div id="status-message" class="p-4 rounded-lg text-center font-bold text-xl mb-6 alert-error">
+            &gt; ALERTA: O robô está fora da posição ideal. Mova-o para o centro!
+        </div>
+
+        <!-- Contêiner do Jogo (Tela de Batalha) -->
+        <div id="flex-container" class="rounded-xl p-4 shadow-2xl mb-8">
+            <div id="flex-item">
+                🤖
+            </div>
+        </div>
+
+        <!-- Controles do Jogo (Propriedades Flexbox) -->
+        <section class="bg-gray-800 p-6 rounded-xl border-4 border-neon-yellow shadow-inner">
+            <h2 class="text-2xl font-bold text-neon-yellow mb-4 border-b border-gray-700 pb-3">
+                &gt; PAINEL DE CONTROLE (Contêiner Principal)
+            </h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+
+                <!-- Controle de justify-content (Eixo Principal - Horizontal) -->
+                <div>
+                    <label class="block text-neon-cyan font-bold mb-2">justify-content (Eixo X):</label>
+                    <select id="justify-select" class="w-full p-3 rounded-lg bg-gray-700 border border-neon-cyan focus:ring-2 focus:ring-neon-cyan text-gray-100 font-mono">
+                        <option value="flex-start">flex-start (Início)</option>
+                        <option value="center">center (Centro)</option>
+                        <option value="flex-end">flex-end (Fim)</option>
+                        <option value="space-between">space-between</option>
+                        <option value="space-around">space-around</option>
+                    </select>
+                </div>
+
+                <!-- Controle de align-items (Eixo Secundário - Vertical) -->
+                <div>
+                    <label class="block text-neon-magenta font-bold mb-2">align-items (Eixo Y):</label>
+                    <select id="align-select" class="w-full p-3 rounded-lg bg-gray-700 border border-neon-magenta focus:ring-2 focus:ring-neon-magenta text-gray-100 font-mono">
+                        <option value="flex-start">flex-start (Topo)</option>
+                        <option value="center">center (Meio)</option>
+                        <option value="flex-end">flex-end (Base)</option>
+                        <option value="stretch">stretch</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Botão de Navegação para a Próxima Missão -->
+        <footer class="mt-16 text-center">
+            <button id="next-mission-btn" class="bg-neon-cyan text-fundo-dark font-extrabold py-3 px-8 rounded-lg text-xl uppercase tracking-widest neon-glow border-2 border-neon-yellow" disabled>
+                Ir para Próxima Página (Desbloqueado após Sucesso)
+            </button>
+            <p id="hint" class="text-sm mt-4 text-gray-400">
+                Dica: A chave para a centralização é usar a opção 'center' nos dois eixos.
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- Lógica JavaScript do Jogo -->
+    <script>
+        const container = document.getElementById('flex-container');
+        const justifySelect = document.getElementById('justify-select');
+        const alignSelect = document.getElementById('align-select');
+        const statusMessage = document.getElementById('status-message');
+        const nextMissionBtn = document.getElementById('next-mission-btn');
+        const correctJustify = 'center';
+        const correctAlign = 'center';
+
+        // Função principal para aplicar as propriedades e verificar a condição de vitória
+        function applyFlexProperties() {
+            const currentJustify = justifySelect.value;
+            const currentAlign = alignSelect.value;
+
+            // 1. Aplica as propriedades ao contêiner
+            container.style.justifyContent = currentJustify;
+            container.style.alignItems = currentAlign;
+
+            // 2. Verifica a condição de vitória
+            if (currentJustify === correctJustify && currentAlign === correctAlign) {
+                // Estado de Sucesso
+                statusMessage.textContent = '✅ MISSÃO COMPLETA! Robô Centralizado com Sucesso!';
+                statusMessage.classList.remove('alert-error');
+                statusMessage.classList.add('alert-success');
+                nextMissionBtn.disabled = false;
+                nextMissionBtn.classList.add('neon-glow');
+            } else {
+                // Estado de Falha (Ainda em Andamento)
+                statusMessage.textContent = `🚨 ALERTA: Posição Incorreta. Tentando Justify: ${currentJustify}, Align: ${currentAlign}.`;
+                statusMessage.classList.remove('alert-success');
+                statusMessage.classList.add('alert-error');
+                nextMissionBtn.disabled = true;
+                nextMissionBtn.classList.remove('neon-glow');
+            }
+        }
+
+        // Adiciona listeners de evento para os controles
+        justifySelect.addEventListener('change', applyFlexProperties);
+        alignSelect.addEventListener('change', applyFlexProperties);
+        
+        // Adiciona funcionalidade ao botão 'Ir para Próxima Página'
+        nextMissionBtn.addEventListener('click', () => {
+            // Se o usuário resolver o desafio, ele avança para a página de destino (pagina_3.html fictícia)
+            // Se você quiser que o botão volte para a página inicial, use 'index.html'
+            const feedbackEl = document.createElement('div');
+            feedbackEl.className = 'fixed bottom-4 right-4 bg-neon-cyan p-3 rounded-lg text-fundo-dark font-bold shadow-xl';
+            feedbackEl.textContent = 'PROTOCOLO AVANÇAR: Próxima Missão Carregada...';
+            document.body.appendChild(feedbackEl);
+            setTimeout(() => {
+                // Exemplo de como avançar para a próxima página fictícia:
+                // window.location.href = "pagina_3.html";
+                feedbackEl.textContent = 'Simulação de avanço concluída.';
+                setTimeout(() => feedbackEl.remove(), 1000);
+            }, 1500);
+        });
+
+        // Inicializa o estado do jogo
+        window.onload = applyFlexProperties; // Garante que as propriedades iniciais sejam aplicadas e o status verificado
+    </script>
+</body>
+</html>

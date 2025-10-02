@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox Comando Central</title>
+    <!-- Carrega Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração de fontes e cores para o tema futurista -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'fundo-dark': '#0f172a', // Azul escuro quase preto
+                        'neon-cyan': '#22d3ee',
+                        'neon-magenta': '#f472b6',
+                        'neon-yellow': '#fde047',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'], // Fonte para dar um toque tecnológico
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilo para dar o efeito de brilho e profundidade */
+        .neon-glow {
+            box-shadow: 0 0 5px rgba(34, 211, 238, 0.5), 0 0 10px rgba(34, 211, 238, 0.3);
+            transition: all 0.2s ease-in-out;
+        }
+        .neon-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.7), 0 0 20px rgba(244, 114, 182, 0.5);
+        }
+        /* Estilo para a animação da área de visualização */
+        .content-active {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="bg-fundo-dark text-gray-100 min-h-screen p-4 sm:p-8 font-sans">
+
+    <!-- Cabeçalho Principal -->
+    <header class="text-center mb-8 sm:mb-12">
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-neon-cyan neon-glow tracking-wider mb-2">
+            :: FLEXBOX - PROTOCOLO DE COORDENAÇÃO ROBÓTICA ::
+        </h1>
+        <p class="text-lg text-neon-yellow font-mono">
+            Selecione um Módulo para Carregar o Manual de Operações
+        </p>
+    </header>
+
+    <!-- Estrutura Principal: Caminho de Módulos (Esquerda) e Área de Explicação (Direita) -->
+    <main class="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        
+        <!-- Coluna de Módulos Interativos (O Caminho Gamificado) -->
+        <section id="modulos" class="lg:col-span-1 space-y-4">
+            <h2 class="text-xl font-bold border-b-2 border-neon-magenta pb-2 mb-4">
+                &gt; UNIDADES DE TREINAMENTO (MÓDULOS)
+            </h2>
+
+            <!-- MÓDULO 1: display: flex -->
+            <div data-concept="displayFlex" class="modulo-item bg-gray-800 p-4 rounded-xl cursor-pointer neon-glow border-2 border-neon-cyan hover:bg-gray-700">
+                <span class="text-neon-cyan font-bold text-lg flex items-center">
+                    <span class="text-2xl mr-3">🤖</span> Módulo 1: Ativação Flex (<code class="font-mono">display: flex</code>)
+                </span>
+            </div>
+
+            <!-- MÓDULO 2: flex-direction -->
+            <div data-concept="flexDirection" class="modulo-item bg-gray-800 p-4 rounded-xl cursor-pointer neon-glow border-2 border-neon-magenta hover:bg-gray-700">
+                <span class="text-neon-magenta font-bold text-lg flex items-center">
+                    <span class="text-2xl mr-3">🧭</span> Módulo 2: Eixo de Combate (<code class="font-mono">flex-direction</code>)
+                </span>
+            </div>
+
+            <!-- MÓDULO 3: justify-content -->
+            <div data-concept="justifyContent" class="modulo-item bg-gray-800 p-4 rounded-xl cursor-pointer neon-glow border-2 border-neon-cyan hover:bg-gray-700">
+                <span class="text-neon-cyan font-bold text-lg flex items-center">
+                    <span class="text-2xl mr-3">⚖️</span> Módulo 3: Distribuição Energética (<code class="font-mono">justify-content</code>)
+                </span>
+            </div>
+
+            <!-- MÓDULO 4: align-items -->
+            <div data-concept="alignItems" class="modulo-item bg-gray-800 p-4 rounded-xl cursor-pointer neon-glow border-2 border-neon-magenta hover:bg-gray-700">
+                <span class="text-neon-magenta font-bold text-lg flex items-center">
+                    <span class="text-2xl mr-3">⬆️⬇️</span> Módulo 4: Alinhamento Gravitacional (<code class="font-mono">align-items</code>)
+                </span>
+            </div>
+
+            <!-- MÓDULO 5: gap -->
+            <div data-concept="gap" class="modulo-item bg-gray-800 p-4 rounded-xl cursor-pointer neon-glow border-2 border-neon-cyan hover:bg-gray-700">
+                <span class="text-neon-cyan font-bold text-lg flex items-center">
+                    <span class="text-2xl mr-3">📏</span> Módulo 5: Espaçamento Padrão (<code class="font-mono">gap</code>)
+                </span>
+            </div>
+        </section>
+
+        <!-- Coluna de Visualização e Explicação (O Terminal de Dados) -->
+        <section id="terminal" class="lg:col-span-2 bg-gray-900 p-6 sm:p-8 rounded-2xl border-4 border-neon-yellow shadow-2xl">
+            <h2 class="text-2xl sm:text-3xl font-bold text-neon-yellow mb-4 border-b border-gray-700 pb-3">
+                &gt; TERMINAL DE DADOS
+            </h2>
+            
+            <!-- Título do Conceito Explicado -->
+            <div id="concept-title" class="text-2xl font-bold text-neon-magenta mb-4 content-active">
+                Aguardando Seleção de Módulo...
+            </div>
+            
+            <!-- Conteúdo da Explicação -->
+            <div id="concept-content" class="text-lg text-gray-200 leading-relaxed content-active">
+                Selecione um dos **Módulos de Treinamento** ao lado para carregar a documentação e entender o Protocolo Flexbox. Prepare-se para coordenar suas unidades robóticas com precisão!
+            </div>
+        </section>
+    </main>
+    
+    <!-- Seção de Navegação (Botão Final) -->
+    <footer class="mt-16 max-w-7xl mx-auto text-center">
+        <button id="pagina_2" class="bg-neon-magenta text-fundo-dark font-extrabold py-3 px-8 rounded-lg text-xl uppercase tracking-widest neon-glow border-2 border-neon-yellow">
+            Avançar para a Página 2: Início da Missão
+        </button>
+        <!-- COMENTÁRIO: Espaço para a funcionalidade do botão da próxima página -->
+        <!-- Você pode adicionar aqui um 'window.location.href = "pagina_2.html";' na função de clique -->
+    </footer>
+
+    <!-- Lógica JavaScript para interatividade -->
+    <script>
+        const conceptData = {
+            displayFlex: {
+                title: 'Módulo 1: Ativação do Contêiner Flex',
+                explanation: 'O comando inicial! Ao definir <code class="bg-gray-700 p-1 rounded font-mono">display: flex</code> no seu robô-contêiner, você ativa o modo de coordenação. Seus "robôs-itens" agora podem ser organizados, alinhados e distribuídos com precisão cibernética. É o primeiro passo para o controle total!',
+                colorClass: 'text-neon-cyan'
+            },
+            flexDirection: {
+                title: 'Módulo 2: Eixo de Combate (Orientação Principal)',
+                explanation: 'Define a direção principal de organização. Pode ser <code class="bg-gray-700 p-1 rounded font-mono">row</code> (horizontal, padrão), <code class="bg-gray-700 p-1 rounded font-mono">row-reverse</code>, <code class="bg-gray-700 p-1 rounded font-mono">column</code> (vertical), ou <code class="bg-gray-700 p-1 rounded font-mono">column-reverse</code>. É como escolher a linha de formação da sua tropa de robôs.',
+                colorClass: 'text-neon-magenta'
+            },
+            justifyContent: {
+                title: 'Módulo 3: Distribuição Energética (Eixo Principal)',
+                explanation: 'Controla como os itens se distribuem ao longo do **Eixo Principal** (definido pelo <code class="bg-gray-700 p-1 rounded font-mono">flex-direction</code>). Opções cruciais como <code class="bg-gray-700 p-1 rounded font-mono">center</code>, <code class="bg-gray-700 p-1 rounded font-mono">space-between</code> ou <code class="bg-gray-700 p-1 rounded font-mono">space-around</code> ditam o espaçamento e posicionamento dos robôs.',
+                colorClass: 'text-neon-cyan'
+            },
+            alignItems: {
+                title: 'Módulo 4: Alinhamento Gravitacional (Eixo Secundário)',
+                explanation: 'Controla como os itens se alinham ao longo do **Eixo Secundário** (perpendicular ao <code class="bg-gray-700 p-1 rounded font-mono">flex-direction</code>). Use para posicionar os robôs no topo (<code class="bg-gray-700 p-1 rounded font-mono">flex-start</code>), no centro (<code class="bg-gray-700 p-1 rounded font-mono">center</code>) ou na base (<code class="bg-gray-700 p-1 rounded font-mono">flex-end</code>) do contêiner.',
+                colorClass: 'text-neon-magenta'
+            },
+            gap: {
+                title: 'Módulo 5: Espaçamento Padrão (Fendas de Segurança)',
+                explanation: 'O <code class="bg-gray-700 p-1 rounded font-mono">gap</code> é um comando moderno e simples para criar um espaçamento uniforme (fendas) entre todos os seus itens flex, tanto na horizontal quanto na vertical. Uma forma limpa de manter a distância de segurança entre as unidades robóticas.',
+                colorClass: 'text-neon-cyan'
+            }
+        };
+
+        const titleEl = document.getElementById('concept-title');
+        const contentEl = document.getElementById('concept-content');
+        const modules = document.querySelectorAll('.modulo-item');
+        const terminalEl = document.getElementById('terminal');
+
+        // Função para atualizar o terminal com a explicação
+        function updateTerminal(conceptKey) {
+            const data = conceptData[conceptKey];
+            
+            // Remove a classe de animação para resetar
+            titleEl.classList.remove('content-active');
+            contentEl.classList.remove('content-active');
+
+            // Atualiza o título e a cor
+            titleEl.textContent = data.title;
+            titleEl.className = 'text-2xl font-bold mb-4 content-active ' + data.colorClass;
+            
+            // Atualiza o conteúdo (usando innerHTML para permitir o uso de <code>)
+            contentEl.innerHTML = data.explanation;
+            contentEl.classList.add('content-active');
+
+            // Rola a tela para o terminal (melhora a experiência no mobile)
+            terminalEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Adiciona listeners de clique aos módulos
+        modules.forEach(module => {
+            module.addEventListener('click', (event) => {
+                const concept = event.currentTarget.getAttribute('data-concept');
+                updateTerminal(concept);
+
+                // Efeito visual de seleção no módulo
+                modules.forEach(m => m.classList.remove('bg-neon-yellow/30', 'border-neon-yellow'));
+                event.currentTarget.classList.add('bg-neon-yellow/30', 'border-neon-yellow');
+            });
+        });
+
+        // Adiciona funcionalidade ao botão "Página 2"
+        document.getElementById('next-page-btn').addEventListener('click', () => {
+            // ==========================================================
+            // COMENTÁRIO: ESPAÇO PARA A FUNCIONALIDADE DA PRÓXIMA PÁGINA
+            // Exemplo de como você pode redirecionar para 'pagina_2.html':
+            // window.location.href = "pagina_2.html";
+            // ==========================================================
+            
+            // Mensagem de Feedback no Console (Sem Alerta UI)
+            console.log("Botão clicado! Funcionalidade da Página 2 será implementada aqui.");
+            
+            // Feedback visual temporário na tela (simulando um console de comando)
+            const feedbackEl = document.createElement('div');
+            feedbackEl.className = 'fixed bottom-4 right-4 bg-neon-magenta p-3 rounded-lg text-fundo-dark font-bold shadow-xl';
+            feedbackEl.textContent = 'PROTOCOLO AVANÇAR: Aguardando link para a próxima missão...';
+            document.body.appendChild(feedbackEl);
+            setTimeout(() => feedbackEl.remove(), 3000);
+        });
+    </script>
+
+</body>
+</html>

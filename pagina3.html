@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploração Flexbox - Estilo Duolingo Arco-Íris</title>
+    <!-- Carregamento do Tailwind CSS para estilo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Paleta de Cores baseada em Duolingo + Arco-Íris */
+        :root {
+            /* Cores de Fundo e UI */
+            --color-background-duo: #F7F7F7; /* Fundo claro */
+            --color-primary-green: #58CC02; /* Verde Duolingo para sucesso/botões */
+            --color-shadow-green: #5BB800; /* Sombra do botão verde */
+            --color-incorrect-red: #FF4B4B; /* Vermelho para erro */
+            --color-shadow-red: #D94040; /* Sombra do botão vermelho */
+            --color-text-dark: #4B4B4B;
+
+            /* Cores do Arco-Íris para os Módulos */
+            --color-mod-red: #E63946;
+            --color-mod-orange: #F98866;
+            --color-mod-yellow: #F4D35E;
+            --color-mod-green: #06D6A0;
+            --color-mod-blue: #118AB2;
+            --color-mod-indigo: #073B4C;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-background-duo);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 650px; /* Mais estreito, Duolingo-style */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background-color: white;
+        }
+
+        /* Estação Flexbox (Flex Container) */
+        #flex-container {
+            min-height: 250px;
+            /* Fundo Escuro para contraste, mantendo o tema espacial */
+            background: linear-gradient(135deg, var(--color-mod-blue) 0%, var(--color-mod-indigo) 100%);
+            border: 4px solid #D1D1D1; /* Borda mais neutra */
+            padding: 15px;
+            position: relative;
+            display: block; 
+            transition: all 0.5s ease-in-out;
+            align-content: flex-start;
+            border-radius: 12px;
+        }
+
+        /* Item Arco-Íris (Flex Item) */
+        .flex-item {
+            width: 60px;
+            height: 60px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            margin: 5px;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: default;
+        }
+        
+        /* Cores do Arco-Íris para os Módulos de Carga (Itens) */
+        .item-0 { background-color: var(--color-mod-red); }
+        .item-1 { background-color: var(--color-mod-orange); }
+        .item-2 { background-color: var(--color-mod-yellow); color: var(--color-text-dark); }
+        .item-3 { background-color: var(--color-mod-green); }
+        .item-4 { background-color: var(--color-mod-blue); }
+        
+        /* Estilo 3D do Botão (Essencialmente Duolingo) */
+        .duo-button {
+            border-bottom-width: 4px;
+            border-bottom-style: solid;
+            transition: transform 0.1s, background-color 0.1s;
+        }
+        .duo-button:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        /* Botão Principal/Sucesso */
+        .duo-green {
+            background-color: var(--color-primary-green);
+            border-bottom-color: var(--color-shadow-green);
+            color: white;
+            font-weight: 800;
+        }
+        .duo-green:hover {
+            background-color: #72E82E;
+        }
+
+        /* Botão de Opção */
+        .option-button {
+            background-color: white;
+            border: 2px solid #E5E5E5;
+            border-bottom-color: #B2B2B2;
+            color: var(--color-text-dark);
+            font-weight: 600;
+        }
+        .option-button:hover:not(.opacity-50) {
+            background-color: #F8F8F8;
+            border-color: #B2B2B2;
+        }
+
+        /* Feedback Boxes */
+        .feedback-message {
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .feedback-message.correct {
+            border-left: 8px solid var(--color-primary-green);
+            background-color: #EAF9D9;
+            color: var(--color-text-dark);
+        }
+        .feedback-message.incorrect {
+            border-left: 8px solid var(--color-incorrect-red);
+            background-color: #FFEEEE;
+            color: var(--color-incorrect-red);
+        }
+
+        .progress-bar-fill {
+            transition: width 0.3s ease-in-out;
+            background-color: var(--color-primary-green);
+        }
+        
+        .lesson-box {
+            border: 1px solid #E5E5E5;
+            border-radius: 16px;
+            background-color: #fff;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container rounded-3xl overflow-hidden">
+
+    <!-- Cabeçalho (Estilo Duolingo) -->
+    <header class="p-4 border-b-2 border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div id="progress-bar" class="w-2/3 h-3 bg-gray-200 rounded-full overflow-hidden">
+            <div class="progress-bar-fill h-full rounded-full" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center text-sm font-semibold text-gray-700 ml-4">
+            <span class="mr-1 text-base">⭐</span> 
+            <span id="score-display">0</span>
+        </div>
+        <div class="text-lg font-extrabold text-gray-700 ml-4">Passo <span id="step-display">1</span>/15</div>
+    </header>
+
+    <!-- Área Principal do Jogo -->
+    <main class="p-6 pt-4">
+        
+        <!-- Tela Inicial/Pré-Teste -->
+        <div id="start-screen" class="text-center p-8">
+            <h1 class="text-4xl font-extrabold text-indigo-700 mb-4">Aventura Arco-Íris do Flexbox!</h1>
+            <p class="text-xl text-gray-600 mb-8">
+                Vamos aprender os 5 comandos essenciais do Flexbox em 15 passos. Cada lição terá um caminho de explicação e 2 quizzes práticos!
+            </p>
+            <button id="start-button" class="duo-button duo-green py-3 px-8 rounded-xl w-full text-lg">
+                Iniciar Missão Arco-Íris!
+            </button>
+        </div>
+
+        <!-- Área de Desafio e Lição -->
+        <div id="game-area" class="hidden">
+            
+            <!-- Título da Lição/Quiz -->
+            <h2 id="lesson-title" class="text-3xl font-extrabold text-gray-800 mb-4 min-h-[40px]"></h2>
+
+            <!-- Lição/Explicação (Visível no Passo 0) -->
+            <div id="lesson-view" class="lesson-box hidden">
+                <p id="lesson-explanation" class="text-lg text-gray-700 leading-relaxed mb-8"></p>
+                <button id="start-quiz-button" class="duo-button duo-green py-3 px-8 rounded-xl w-full text-lg">
+                    Entendi! Iniciar Quizzes
+                </button>
+            </div>
+
+            <!-- Quiz/Desafio (Visível nos Passos 1 e 2) -->
+            <div id="quiz-view" class="hidden">
+                <!-- Descrição da Tarefa -->
+                <p id="challenge-goal" class="text-xl font-bold text-gray-800 mb-4 min-h-[30px]"></p>
+                
+                <!-- Estação Espacial (Flex Container) -->
+                <div id="flex-container" class="rounded-2xl mb-6">
+                    <!-- Itens serão injetados aqui -->
+                </div>
+    
+                <!-- Área de Opções -->
+                <div id="options-area" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                    <!-- Opções de resposta serão injetadas aqui -->
+                </div>
+
+                <!-- Feedback e Botão Próximo -->
+                <div id="feedback-area" class="min-h-[60px]">
+                    <!-- Mensagem de feedback será injetada aqui -->
+                </div>
+                <button id="next-button" class="hidden duo-button duo-green py-3 px-8 rounded-xl w-full text-lg">
+                    Continuar Exploração
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Rodapé/Conclusão -->
+    <footer id="footer-area" class="p-6 pt-0 hidden">
+        <h3 class="text-3xl font-extrabold text-primary-green mb-4">Aventura Concluída!</h3>
+        <p class="text-lg text-gray-600 mb-6">Parabéns! Você completou o módulo básico de Flexbox. Você está pronto para ir para o próximo nível e aprender sobre propriedades dos itens!</p>
+        
+        <!-- Botão para Próxima Página (Placeholder) -->
+        <button id="next-page-button" class="duo-button duo-green py-3 px-8 rounded-xl w-full text-lg">
+            Ir para a Página 2 - Flexbox Avançado
+        </button>
+    </footer>
+
+</div>
+
+<script>
+    // Variáveis globais de estado
+    let currentLessonIndex = 0; // 0 a 4 (para as 5 lições)
+    let currentStepInLesson = 0; // 0 (Lição), 1 (Quiz 1), 2 (Quiz 2)
+    let totalSteps = 15;
+    let score = 0;
+    
+    // Configurações do Duolingo-style - tema 'O Show da Luna'/Arco-Íris
+    const LUNA_THEME = {
+        astronauts: ['O', 'L', 'U', 'N', 'A'],
+        itemColors: ['item-0', 'item-1', 'item-2', 'item-3', 'item-4'] // Classes CSS
+    };
+
+    // Definição das lições e quizzes
+    const lessons = [
+        // LIÇÃO 1: DISPLAY: FLEX
+        {
+            title: "Lição 1: Ativando o Motor Flexbox",
+            explanation: "O **display: flex;** é o comando mágico! Ele transforma um elemento comum (como a nossa Estação Espacial) em um **Flex Container**. Sem isso, nenhum outro comando de alinhamento Flexbox funciona. Ele inicia os itens internos (os Módulos de Carga) alinhados em linha (**row**).",
+            quizzes: [
+                {
+                    goal: "Quiz 1/2: O primeiro passo é vital! Qual comando transforma o contêiner em um Flex Container?",
+                    property: "display",
+                    containerStyle: "display: block; justify-content: flex-start; align-items: flex-start; flex-direction: row;",
+                    answer: "flex",
+                    options: [
+                        { value: "block", label: "display: block;" },
+                        { value: "flex", label: "display: flex;" },
+                        { value: "inline-block", label: "display: inline-block;" },
+                    ],
+                    explanation: "Correto! **'display: flex;'** é o que diz ao navegador para usar as regras de alinhamento do Flexbox."
+                },
+                {
+                    goal: "Quiz 2/2: Qual é o alinhamento padrão dos itens após aplicar `display: flex;`?",
+                    property: "flex-direction",
+                    containerStyle: "display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: row;",
+                    answer: "row",
+                    options: [
+                        { value: "row", label: "Horizontal (row)" },
+                        { value: "column", label: "Vertical (column)" },
+                        { value: "center", label: "Centralizado" },
+                    ],
+                    explanation: "Isso mesmo! O padrão de direção do Flexbox é **'row'** (horizontal)."
+                },
+            ]
+        },
+
+        // LIÇÃO 2: FLEX-DIRECTION
+        {
+            title: "Lição 2: Eixo Principal (flex-direction)",
+            explanation: "O **flex-direction** define a direção do **Eixo Principal**. Por padrão, é **row** (horizontal). Você pode mudar para **column** para empilhar os itens verticalmente. Isso afeta como `justify-content` e `align-items` funcionam.",
+            quizzes: [
+                {
+                    goal: "Quiz 1/2: Mude a organização dos Módulos de Carga para que fiquem empilhados **verticalmente**.",
+                    property: "flex-direction",
+                    containerStyle: "display: flex; flex-direction: row; justify-content: flex-start; align-items: flex-start;",
+                    answer: "column",
+                    options: [
+                        { value: "row", label: "flex-direction: row;" },
+                        { value: "column", label: "flex-direction: column;" },
+                        { value: "row-reverse", label: "flex-direction: row-reverse;" },
+                    ],
+                    explanation: "Perfeito! **'flex-direction: column;'** muda o Eixo Principal de horizontal para vertical, empilhando os itens."
+                },
+                {
+                    goal: "Quiz 2/2: Qual propriedade você usaria para organizar os itens em linha, mas na **ordem reversa**?",
+                    property: "flex-direction",
+                    containerStyle: "display: flex; flex-direction: row; justify-content: flex-start; align-items: flex-start;",
+                    answer: "row-reverse",
+                    options: [
+                        { value: "row-reverse", label: "flex-direction: row-reverse;" },
+                        { value: "column-reverse", label: "flex-direction: column-reverse;" },
+                        { value: "order: -1", label: "order: -1 (Item)" },
+                    ],
+                    explanation: "Muito bem! **'row-reverse'** inverte a ordem dos itens no eixo horizontal."
+                },
+            ]
+        },
+
+        // LIÇÃO 3: JUSTIFY-CONTENT
+        {
+            title: "Lição 3: Alinhamento Principal (justify-content)",
+            explanation: "O **justify-content** alinha os itens **ao longo do Eixo Principal** (o eixo definido pelo `flex-direction`). Use `center` para centralizar, `flex-start` para o início e `space-between` para distribuir o espaço entre eles.",
+            quizzes: [
+                {
+                    goal: "Quiz 1/2: Mova todos os Módulos para a **direita** do contêiner.",
+                    property: "justify-content",
+                    containerStyle: "display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: row;",
+                    answer: "flex-end",
+                    options: [
+                        { value: "flex-start", label: "justify-content: flex-start;" },
+                        { value: "flex-end", label: "justify-content: flex-end;" },
+                        { value: "center", label: "justify-content: center;" },
+                    ],
+                    explanation: "**'flex-end'** move os itens para o final do Eixo Principal (neste caso, a direita)."
+                },
+                {
+                    goal: "Quiz 2/2: Distribua os Módulos de Carga com **espaço igual apenas entre eles** (sem espaço nas pontas).",
+                    property: "justify-content",
+                    containerStyle: "display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: row;",
+                    answer: "space-between",
+                    options: [
+                        { value: "center", label: "justify-content: center;" },
+                        { value: "space-around", label: "justify-content: space-around;" },
+                        { value: "space-between", label: "justify-content: space-between;" },
+                    ],
+                    explanation: "**'space-between'** maximiza o espaço *entre* os itens, empurrando o primeiro e o último para as bordas."
+                },
+            ]
+        },
+        
+        // LIÇÃO 4: ALIGN-ITEMS
+        {
+            title: "Lição 4: Alinhamento Cruzado (align-items)",
+            explanation: "O **align-items** alinha os itens **ao longo do Eixo Cruzado**. Se o Eixo Principal for horizontal, o Eixo Cruzado é **vertical**. Use `center` para centralizar verticalmente, `flex-start` para o topo e `flex-end` para o baixo.",
+            quizzes: [
+                {
+                    goal: "Quiz 1/2: Centralize os Módulos de Carga **verticalmente** no meio do contêiner.",
+                    property: "align-items",
+                    containerStyle: "display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: row; min-height: 250px;",
+                    answer: "center",
+                    options: [
+                        { value: "flex-start", label: "align-items: flex-start;" },
+                        { value: "center", label: "align-items: center;" },
+                        { value: "stretch", label: "align-items: stretch;" },
+                    ],
+                    explanation: "Isso! **'align-items: center;'** centraliza os itens no Eixo Cruzado (vertical)."
+                },
+                {
+                    goal: "Quiz 2/2: Supondo que você usou `flex-direction: column;`, qual valor centralizaria os itens **horizontalmente**?",
+                    property: "align-items",
+                    containerStyle: "display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column; min-height: 250px;",
+                    answer: "center",
+                    options: [
+                        { value: "flex-end", label: "align-items: flex-end;" },
+                        { value: "stretch", label: "align-items: stretch;" },
+                        { value: "center", label: "align-items: center;" },
+                    ],
+                    explanation: "Quando o Eixo Principal é vertical (`column`), o Eixo Cruzado é horizontal, então **'align-items: center;'** faz o alinhamento horizontal."
+                },
+            ]
+        },
+        
+        // LIÇÃO 5: GAP
+        {
+            title: "Lição 5: Espaçamento entre Itens (gap)",
+            explanation: "O **gap** é a forma mais simples e moderna de adicionar espaço **apenas entre** os itens. É uma propriedade do Flex Container que evita o uso de margens complexas.",
+            quizzes: [
+                {
+                    goal: "Quiz 1/2: Centralize horizontalmente e adicione um **espaço de 30px** entre cada Módulo.",
+                    property: "gap",
+                    containerStyle: "display: flex; justify-content: center; align-items: flex-start; flex-direction: row;",
+                    answer: "30px",
+                    options: [
+                        { value: "10px", label: "gap: 10px;" },
+                        { value: "30px", label: "gap: 30px;" },
+                        { value: "50px", label: "gap: 50px;" },
+                    ],
+                    explanation: "Ótimo! **'gap'** é a solução moderna e limpa para espaçamento entre itens."
+                },
+                {
+                    goal: "Quiz 2/2: Supondo que você está usando `flex-direction: column;`, o que o `gap: 50px;` irá afetar?",
+                    property: "gap",
+                    containerStyle: "display: flex; justify-content: flex-start; align-items: flex-start; flex-direction: column;",
+                    answer: "50px",
+                    options: [
+                        { value: "20px", label: "O espaço horizontal (colunas)." },
+                        { value: "70px", label: "O espaço ao redor das bordas." },
+                        { value: "50px", label: "O espaço vertical (linhas)." },
+                    ],
+                    explanation: "Excelente! Em uma coluna, o **'gap'** afeta o espaçamento vertical entre os itens."
+                },
+            ]
+        }
+    ];
+
+    // Elementos DOM
+    const startScreen = document.getElementById('start-screen');
+    const gameArea = document.getElementById('game-area');
+    const startButton = document.getElementById('start-button');
+    const lessonView = document.getElementById('lesson-view');
+    const quizView = document.getElementById('quiz-view');
+    const startQuizButton = document.getElementById('start-quiz-button');
+    const flexContainer = document.getElementById('flex-container');
+    const lessonTitle = document.getElementById('lesson-title');
+    const lessonExplanation = document.getElementById('lesson-explanation');
+    const challengeGoal = document.getElementById('challenge-goal');
+    const optionsArea = document.getElementById('options-area');
+    const nextButton = document.getElementById('next-button');
+    const feedbackArea = document.getElementById('feedback-area');
+    const progressBarFill = document.querySelector('.progress-bar-fill');
+    const scoreDisplay = document.getElementById('score-display');
+    const stepDisplay = document.getElementById('step-display');
+    const footerArea = document.getElementById('footer-area');
+
+    // Inicializa o jogo
+    function initializeApp() {
+        startButton.addEventListener('click', startGame);
+    }
+
+    // Inicia o loop do jogo
+    function startGame() {
+        startScreen.classList.add('hidden');
+        gameArea.classList.remove('hidden');
+        loadStep();
+    }
+    
+    // Calcula o passo atual no total (0 a 14)
+    function getCurrentTotalStep() {
+        return (currentLessonIndex * 3) + currentStepInLesson;
+    }
+
+    // Carrega o conteúdo do passo atual (Lição ou Quiz)
+    function loadStep() {
+        const totalStep = getCurrentTotalStep();
+        if (totalStep >= totalSteps) {
+            endGame();
+            return;
+        }
+
+        const lesson = lessons[currentLessonIndex];
+        
+        // Atualizar Contadores
+        stepDisplay.textContent = totalStep + 1;
+        updateProgressBar(totalStep);
+        scoreDisplay.textContent = `${score}`;
+        lessonTitle.textContent = lesson.title;
+
+        // Resetar UI
+        nextButton.classList.add('hidden');
+        feedbackArea.innerHTML = '';
+        optionsArea.innerHTML = '';
+
+        if (currentStepInLesson === 0) {
+            // Modo Lição/Explicação
+            quizView.classList.add('hidden');
+            lessonView.classList.remove('hidden');
+            lessonExplanation.innerHTML = lesson.explanation;
+            startQuizButton.textContent = `Começar ${lesson.title.split(': ')[0]}`;
+            startQuizButton.removeEventListener('click', startQuizHandler); 
+            startQuizButton.addEventListener('click', startQuizHandler, { once: true });
+        } else {
+            // Modo Quiz (Passo 1 ou 2)
+            lessonView.classList.add('hidden');
+            quizView.classList.remove('hidden');
+            
+            const quizIndex = currentStepInLesson - 1; // 0 ou 1
+            const quiz = lesson.quizzes[quizIndex];
+            
+            // Definir Estilo Inicial do Container e Itens
+            flexContainer.style.cssText = quiz.containerStyle;
+            flexContainer.innerHTML = LUNA_THEME.astronauts.map((char, i) => `
+                <div class="flex-item ${LUNA_THEME.itemColors[i]}">
+                    ${char}
+                </div>
+            `).join('');
+            
+            // Definir Objetivo
+            challengeGoal.innerHTML = quiz.goal;
+
+            // Criar Botões de Opção
+            quiz.options.forEach(option => {
+                const button = document.createElement('button');
+                // Aplica o estilo de botão Duolingo para as opções
+                button.className = 'option-button duo-button py-3 px-4 rounded-xl shadow-sm transition duration-150 ease-in-out';
+                button.textContent = option.label;
+                button.setAttribute('data-value', option.value);
+                button.addEventListener('click', handleOptionClick);
+                optionsArea.appendChild(button);
+            });
+        }
+    }
+
+    // Handler para começar o Quiz após a Lição
+    function startQuizHandler() {
+        currentStepInLesson = 1; // Vai para o Quiz 1
+        loadStep();
+    }
+
+    // Lida com a escolha do usuário no Quiz
+    function handleOptionClick(event) {
+        if (nextButton.classList.contains('hidden') === false) return;
+
+        const selectedButton = event.target.closest('.option-button');
+        if (!selectedButton) return;
+
+        const selectedValue = selectedButton.getAttribute('data-value');
+        const lesson = lessons[currentLessonIndex];
+        const quizIndex = currentStepInLesson - 1;
+        const quiz = lesson.quizzes[quizIndex];
+        const isCorrect = selectedValue === quiz.answer;
+
+        // Desabilitar todas as opções
+        Array.from(optionsArea.children).forEach(btn => {
+            btn.removeEventListener('click', handleOptionClick);
+            btn.classList.add('opacity-50', 'pointer-events-none');
+            // Estilo para o botão incorreto
+            if (!isCorrect && btn === selectedButton) {
+                btn.classList.add('bg-red-200', 'border-red-500');
+            }
+        });
+        
+        if (isCorrect) {
+            // Estilo para o botão correto
+            selectedButton.classList.remove('opacity-50');
+            selectedButton.classList.add('bg-green-100', 'border-green-500');
+
+            // Aplicar o estilo correto ao contêiner para mostrar o resultado
+            try {
+                if (quiz.property === 'display') {
+                    flexContainer.style.display = quiz.answer;
+                } else if (quiz.property === 'gap') {
+                    flexContainer.style.gap = quiz.answer;
+                    flexContainer.style.display = 'flex'; 
+                } else {
+                    flexContainer.style[quiz.property.replace('-', '')] = quiz.answer;
+                }
+            } catch (e) {
+                console.error("Erro ao aplicar estilo Flexbox:", e);
+            }
+            
+            // Mostrar Feedback Positivo
+            showFeedback('🌟 Excelente! ' + quiz.explanation, 'correct');
+            score += 10;
+            
+            // Configurar botão de próxima etapa
+            nextButton.classList.remove('hidden');
+            nextButton.textContent = currentStepInLesson === 1 ? "Próxima Pergunta (Quiz 2)" : "Lição Completa! Continuar >>";
+            nextButton.removeEventListener('click', goToNextStep); 
+            nextButton.addEventListener('click', goToNextStep, { once: true });
+
+        } else {
+            // Mostrar Feedback Negativo
+            const correctLabel = quiz.options.find(opt => opt.value === quiz.answer).label;
+            showFeedback(`❌ Incorreto. O comando correto era: ${correctLabel}. Revise a explicação.`, 'incorrect');
+            
+            // Re-habilita as opções após 3 segundos para tentar novamente
+            setTimeout(() => {
+                Array.from(optionsArea.children).forEach(btn => {
+                    btn.classList.remove('opacity-50', 'pointer-events-none', 'bg-red-200', 'border-red-500');
+                    btn.addEventListener('click', handleOptionClick);
+                });
+                feedbackArea.innerHTML = '';
+                // Restaurar o estilo inicial se a resposta foi incorreta
+                flexContainer.style.cssText = quiz.containerStyle;
+            }, 3000);
+        }
+        
+        scoreDisplay.textContent = `${score}`;
+    }
+
+    // Avança para o próximo passo (dentro da lição ou para a próxima lição)
+    function goToNextStep() {
+        if (currentStepInLesson === 2) {
+            // Lição completa, vá para a próxima lição
+            currentLessonIndex++;
+            currentStepInLesson = 0;
+        } else {
+            // Vá para o próximo quiz
+            currentStepInLesson++;
+        }
+        loadStep();
+    }
+
+    // Atualiza a barra de progresso
+    function updateProgressBar(totalStep) {
+        const progress = ((totalStep + 1) / totalSteps) * 100;
+        progressBarFill.style.width = `${progress}%`;
+    }
+
+    // Fim do Jogo
+    function endGame() {
+        gameArea.classList.add('hidden');
+        footerArea.classList.remove('hidden');
+        progressBarFill.style.width = '100%';
+        stepDisplay.textContent = totalSteps;
+    }
+
+    // Mostra a mensagem de feedback
+    function showFeedback(message, type) {
+        feedbackArea.innerHTML = `
+            <div class="feedback-message ${type === 'correct' ? 'correct' : 'incorrect'}">
+                ${message}
+            </div>
+        `;
+    }
+
+    // Inicia a aplicação quando a página é totalmente carregada
+    window.onload = initializeApp;
+</script>
+
+</body>
+</html>
